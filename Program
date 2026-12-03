@@ -1,0 +1,114 @@
+namespace Battle_Fantasy
+{
+    public class Game
+    {
+
+    }
+
+    public class Player
+    {
+        private string name;
+        private int health;
+        private int maxHealth;
+        private int level;
+        private int experience;
+        private int attackDamage;
+        private int potions;
+
+        public string Name { get; set; }
+        public int Health { get; set; }
+        public int MaxHealth { get; set; }
+        public int Level { get; set; }
+        public int Experience { get; set; }
+        public int AttackDamage { get; set; }
+        public int Potions { get; set; }
+
+        public Player(string playerName)
+        {
+            Name = playerName;
+            Health = 100;
+            MaxHealth = 100;
+            Level = 1;
+            Experience = 0;
+            AttackDamage = 10;
+            Potions = 3;
+        }
+
+        public int Attack()
+        {
+            return AttackDamage;
+        }
+
+        public void TakeDamage(int damage)
+        {
+            Health -= damage;
+
+            if (Health < 0)
+            {
+                Health = 0;
+            }
+        }
+
+        public void Heal()
+        {
+            if (Potions > 0 && Health < MaxHealth)
+            {
+                Health += 30;
+                Potions--;
+
+                if (Health > MaxHealth)
+                {
+                    Health = MaxHealth;
+                }
+            }
+        }
+
+        public void GainExperience(int amount)
+        {
+            Experience += amount;
+        }
+
+        public void LevelUp()
+        {
+            Level++;
+            MaxHealth += 20;
+            Health = MaxHealth;
+            AttackDamage += 5;
+        }
+
+        public void DisplayStats()
+        {
+            Console.WriteLine("Player: " + Name);
+            Console.WriteLine("Level: " + Level);
+            Console.WriteLine("Health: " + Health + "/" + MaxHealth);
+            Console.WriteLine("Experience: " + Experience);
+            Console.WriteLine("Attack Damage: " + AttackDamage);
+            Console.WriteLine("Potions: " + Potions);
+        }
+
+
+    }
+
+    public class Monster
+    {
+
+    }
+
+    public class Item
+    {
+
+    }
+
+    public class SaveSystem
+    {
+
+    }
+
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            
+        }
+    }
+}
