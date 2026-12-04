@@ -1,9 +1,8 @@
+using static Battle_Fantasy.Monster;
+
 namespace Battle_Fantasy
 {
-    public class Game
-    {
-
-    }
+    
 
     public class Player
     {
@@ -23,6 +22,7 @@ namespace Battle_Fantasy
         public int AttackDamage { get; set; }
         public int Potions { get; set; }
 
+        // Constructor
         public Player(string playerName)
         {
             Name = playerName;
@@ -66,6 +66,12 @@ namespace Battle_Fantasy
         public void GainExperience(int amount)
         {
             Experience += amount;
+
+            while (Experience >= Level * 100)
+            {
+                Experience -= Level * 100;
+                LevelUp();
+            }
         }
 
         public void LevelUp()
@@ -74,6 +80,11 @@ namespace Battle_Fantasy
             MaxHealth += 20;
             Health = MaxHealth;
             AttackDamage += 5;
+
+            Console.WriteLine("\nLEVEL UP!");
+            Console.WriteLine("You are now level " + Level + "!");
+            Console.WriteLine("Maximum health increased by 20.");
+            Console.WriteLine("Attack damage increased by 5.");
         }
 
         public void DisplayStats()
@@ -81,22 +92,304 @@ namespace Battle_Fantasy
             Console.WriteLine("Player: " + Name);
             Console.WriteLine("Level: " + Level);
             Console.WriteLine("Health: " + Health + "/" + MaxHealth);
-            Console.WriteLine("Experience: " + Experience);
-            Console.WriteLine("Attack Damage: " + AttackDamage);
+            Console.WriteLine("Experience: " + Experience + "/" + (Level * 100)); Console.WriteLine("Attack Damage: " + AttackDamage);
             Console.WriteLine("Potions: " + Potions);
         }
+
 
 
     }
 
     public class Monster
     {
+        private string name;
+        private int health;
+        private int maxHealth;
+        private int attackDamage;
+        private int experienceReward;
+
+        public enum MonsterType
+        {
+            Skeleton,
+            Spider,
+            Troll,
+            Dragon
+        }
+
+        public string Name { get; set; }
+        public int Health { get; set; }
+        public int MaxHealth { get; set; }
+        public int AttackDamage { get; set; }
+        public int ExperienceReward { get; set; }
+        public MonsterType Type { get; set; }
+
+        // Constructor
+        public Monster(string name, MonsterType type, int health, int attackDamage, int experienceReward)
+        {
+            Name = name;
+            Type = type;
+            Health = health;
+            MaxHealth = health;
+            AttackDamage = attackDamage;
+            ExperienceReward = experienceReward;
+        }
+
+        public int Attack()
+        {
+            return AttackDamage;
+        }
+
+        public void TakeDamage(int damage)
+        {
+            Health -= damage;
+
+            if (Health < 0)
+            {
+                Health = 0;
+            }
+        }
+
+        public bool IsDefeated()
+        {
+            return Health <= 0;
+        }
+
+        public void DisplayStats()
+        {
+            Console.WriteLine("Monster: " + Name);
+            Console.WriteLine("Type: " + Type);
+            Console.WriteLine("Health: " + Health + "/" + MaxHealth);
+            Console.WriteLine("Attack Damage: " + AttackDamage);
+        }
+
 
     }
 
     public class Item
     {
+        private string name;
+        private int healingAmount;
+        private int quantity;
 
+        public string Name { get; set; }
+        public int HealingAmount { get; set; }
+        public int Quantity { get; set; }
+
+        // Constructor
+        public Item(string name, int healingAmount, int quantity)
+        {
+            Name = name;
+            HealingAmount = healingAmount;
+            Quantity = quantity;
+        }
+
+        // Uses an item
+        public bool Use()
+        {
+            if (Quantity > 0)
+            {
+                Quantity--;
+                return true;
+            }
+
+            return false;
+        }
+    }
+    public class Game
+    {
+        private Player player;
+        private Random random;
+
+        // Constructor
+        public Game(Player player)
+        {
+            this.player = player;
+            random = new Random();
+        }
+
+        // Starts the game
+        public void StartGame()
+        {
+            Console.WriteLine("Welcome to Monster Battle!");
+            Console.WriteLine();
+
+            while (player.Health > 0)
+            {
+                player.DisplayStats();
+
+                Console.WriteLine("\nA monster appears!");
+
+                Monster monster = GenerateMonster();
+                monster.DisplayStats();
+
+                Battle(monster);
+
+                if (player.Health <= 0)
+                {
+                    break;
+                }
+
+                Console.WriteLine("\nWhat would you like to do?");
+                Console.WriteLine("1. Continue fighting");
+                Console.WriteLine("2. Quit game");
+                Console.Write("Choice: ");
+
+                string choice = Console.ReadLine();
+
+                if (choice == "2")
+                {
+                    break;
+                }
+            }
+
+            Console.WriteLine("\nGAME OVER");
+            Console.WriteLine("Final Player Statistics:");
+            player.DisplayStats();
+        }
+
+        // Generates a random monster based on player level
+        public Monster GenerateMonster()
+        {
+            // Choose a random monster type
+            int typeNumber = random.Next(0, 4);
+            MonsterType type = (MonsterType)typeNumber;
+
+            string name;
+            int minHealth;
+            int maxHealth;
+            int minDamage;
+            int maxDamage;
+            int experienceReward;
+
+            // Set base stats for each monster
+            switch (type)
+            {
+                case MonsterType.Skeleton:
+                    name = "Skeleton";
+                    minHealth = 20;
+                    maxHealth = 30;
+                    minDamage = 3;
+                    maxDamage = 7;
+                    experienceReward = 25;
+                    break;
+
+                case MonsterType.Spider:
+                    name = "Spider";
+                    minHealth = 30;
+                    maxHealth = 40;
+                    minDamage = 5;
+                    maxDamage = 9;
+                    experienceReward = 35;
+                    break;
+
+                case MonsterType.Troll:
+                    name = "Troll";
+                    minHealth = 40;
+                    maxHealth = 55;
+                    minDamage = 7;
+                    maxDamage = 11;
+                    experienceReward = 50;
+                    break;
+
+                default:
+                    name = "Dragon";
+                    minHealth = 60;
+                    maxHealth = 80;
+                    minDamage = 10;
+                    maxDamage = 15;
+                    experienceReward = 75;
+                    break;
+            }
+
+            // Increase monster stats as the player levels up
+            int healthBonus = (player.Level - 1) * 10;
+            int damageBonus = (player.Level - 1) * 2;
+
+            int health = random.Next(minHealth, maxHealth + 1)
+                         + healthBonus;
+
+            int damage = random.Next(minDamage, maxDamage + 1)
+                         + damageBonus;
+
+            return new Monster( name, type, health, damage, experienceReward);
+
+
+        }
+
+        public void Battle(Monster monster)
+        {
+            Console.WriteLine("\nThe battle begins!");
+
+            while (player.Health > 0 && !monster.IsDefeated())
+            {
+                Console.WriteLine("\nYour Health: " + player.Health);
+                Console.WriteLine(monster.Name + "'s Health: " + monster.Health);
+
+                Console.WriteLine("\nChoose an action:");
+                Console.WriteLine("1. Attack");
+                Console.WriteLine("2. Use Potion");
+
+                Console.Write("Choice: ");
+                string choice = Console.ReadLine();
+
+                if (choice == "1")
+                {
+                    int damage = player.Attack();
+
+                    monster.TakeDamage(damage);
+
+                    Console.WriteLine("You dealt " + damage + " damage!");
+                }
+                else if (choice == "2")
+                {
+                    int previousHealth = player.Health;
+
+                    player.Heal();
+
+                    if (player.Health > previousHealth)
+                    {
+                        Console.WriteLine("You used a potion and restored "
+                                          + (player.Health - previousHealth)
+                                          + " health!");
+                    }
+                    else
+                    {
+                        Console.WriteLine("You cannot use a potion right now.");
+                    }
+                }
+                else
+                {
+                    Console.WriteLine("Invalid choice. Try again.");
+                    continue;
+                }
+
+                // Check whether the monster was defeated
+                if (monster.IsDefeated())
+                {
+                    Console.WriteLine("\nYou defeated the " + monster.Name + "!");
+                    player.GainExperience(monster.ExperienceReward);
+
+                    Console.WriteLine("You earned "
+                                      + monster.ExperienceReward
+                                      + " experience!");
+
+                    break;
+                }
+
+                // Monster attacks
+                int monsterDamage = monster.Attack();
+
+                player.TakeDamage(monsterDamage);
+
+                Console.WriteLine(monster.Name + " dealt "
+                                  + monsterDamage + " damage!");
+
+                if (player.Health <= 0)
+                {
+                    Console.WriteLine("\nYou have been defeated!");
+                }
+            }
+        }
     }
 
     public class SaveSystem
@@ -108,7 +401,11 @@ namespace Battle_Fantasy
     {
         static void Main(string[] args)
         {
-            
+            Player player = new Player("Hero");
+
+            Game game = new Game(player);
+
+            game.StartGame();
         }
     }
 }
