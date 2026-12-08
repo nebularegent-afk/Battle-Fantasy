@@ -215,6 +215,7 @@ namespace Battle_Fantasy
 
             while (player.Health > 0)
             {
+                Console.Clear();
                 player.DisplayStats();
 
                 Console.WriteLine("\nA monster appears!");
@@ -322,8 +323,12 @@ namespace Battle_Fantasy
 
             while (player.Health > 0 && !monster.IsDefeated())
             {
-                Console.WriteLine("\nYour Health: " + player.Health);
-                Console.WriteLine(monster.Name + "'s Health: " + monster.Health);
+                Console.Clear();
+
+                Console.WriteLine("========== BATTLE ==========");
+                Console.WriteLine(player.Name + " - Health: " + player.Health + "/" + player.MaxHealth);
+                Console.WriteLine(monster.Name + " - Health: " + monster.Health + "/" + monster.MaxHealth);
+                Console.WriteLine("============================");
 
                 Console.WriteLine("\nChoose an action:");
                 Console.WriteLine("1. Attack");
@@ -387,14 +392,11 @@ namespace Battle_Fantasy
                 if (player.Health <= 0)
                 {
                     Console.WriteLine("\nYou have been defeated!");
+                    Console.WriteLine("\nPress Enter to continue...");
+                    Console.ReadLine();
                 }
             }
         }
-    }
-
-    public class SaveSystem
-    {
-
     }
 
     internal class Program
