@@ -2,6 +2,11 @@ using static Battle_Fantasy.Monster;
 
 namespace Battle_Fantasy
 {
+
+    /*
+     * in this project you fight monsters and level up
+     * thats it.
+     */
     
 
     public class Player
